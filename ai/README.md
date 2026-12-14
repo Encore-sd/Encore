@@ -48,5 +48,6 @@ The server listens on `http://127.0.0.1:8000`. Open `/docs` there to see and try
 - `POST /query`: takes a question and user ID, returns an answer.
 
 Request and response shapes are in `contracts/ai-endpoints.md`. `/query` needs `SEARCH_URL` in `.env` to point at the backend's search endpoint.
+It also needs `BACKEND_JWT` in `.env`: the service token the backend issues, sent as `Authorization: Bearer <token>` on every search. It rotates every 30 days, so update `.env` and restart the server when the backend issues a new one.
 
 ---
