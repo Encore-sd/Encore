@@ -1,5 +1,5 @@
 name: Production
 variables:
   - name: baseURL
-    value: http://localhost:5001
+    value: https://encore.westinmathies.com
     description: ""
