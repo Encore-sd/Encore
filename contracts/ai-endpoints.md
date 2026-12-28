@@ -31,28 +31,36 @@ Errors: 415 not an audio file, 422 no `file` field, 503 embedding model unavaila
 
 Errors: 422 bad body, 500 search or answer model unavailable.
 
-## POST /retriever (AI → backend)
+## POST /query/retriever/{userId} (AI → backend)
 
 Header: `Authorization: Bearer <BACKEND_JWT>`, the service token the backend issues to the AI service (rotates every 30 days).
 
 ```json
-{ "userID": 7, "topK": 10, "embedding": [768 numbers], "question": "text, unused for now" }
+{ "k": int, "queryVector": float[768] }
 ```
 
-Returns a bare JSON array of up to `topK` rows for that user, closest first by cosine distance:
+Returns up to `k` memories for that user, closest first by cosine distance:
 
 ```json
-[
-  {
-    "id": 183,
-    "transcript_string": "text",
-    "start_time": 0.0,
-    "end_time": 6.4,
-    "captured_at": "2026-11-17T14:36:00-05:00",
-    "distance": 0.24
-  }
-]
+{
+  "success": bool,
+  "userId": int,
+  "k": int,
+  "count": int,
+  "memories": [
+    {
+      "memoryid": int,
+      "userid": int,
+      "memorytranscription": string,
+      "imagefilelocation": string,
+      "gpslongitude": float,
+      "gpslatitude": float,
+      "timecaptured": timestamp,
+      "distance": float
+    }
+  ]
+}
 ```
 
-Fewer rows than `topK`: return what exists. No rows: `[]` with status 200.
-`transcript_string` must keep that exact name. `captured_at` is a placeholder name.
+No rows: `memories` is `[]` with status 200. The AI service keeps only `memorytranscription` for now.
+Errors: 401 missing token, 403 invalid token or caller isn't role `ai`, 400 bad `k` or `queryVector`, 404 bad `userId`.
