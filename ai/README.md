@@ -8,10 +8,10 @@ ai/
 ├── pipeline/           # end to end pipeline using all stages
 ├── shared/             # shared between all models
 ├── transcription/      # audio transcription
-├── trigger_model/      # cheap trigger + expensive fallback trigger
+├── trigger_model/      # memorable-moment classifier (Jev API)
 ├── representation/
 │   ├── kg/             # knowledge graph construction and updates
-│   └── retriever/      # embeds the question and requests the top rows from the backend's search endpoint
+│   └── retriever/      # embeds the question and requests the top rows from the backend's retriever endpoint
 ├── queries/            # query handling and processing
 ├── evals/              # benchmarks and model quality [STRETCH]
 └── tests/              # pytest tests, sample inputs in tests/fixtures/
@@ -47,7 +47,7 @@ The server listens on `http://127.0.0.1:8000`. Open `/docs` there to see and try
 - `POST /audio`: takes an audio file, returns the transcript, keep decision and embedding.
 - `POST /query`: takes a question and user ID, returns an answer.
 
-Request and response shapes are in `contracts/ai-endpoints.md`. `/query` needs `SEARCH_URL` in `.env` to point at the backend's search endpoint.
-It also needs `BACKEND_JWT` in `.env`: the service token the backend issues, sent as `Authorization: Bearer <token>` on every search. It rotates every 30 days, so update `.env` and restart the server when the backend issues a new one.
+Request and response shapes are in `contracts/ai-endpoints.md`. `/query` needs `SEARCH_URL` in `.env` to point at the backend's retriever endpoint.
+It also needs `BACKEND_JWT` in `.env`: the service token the backend issues, sent as `Authorization: Bearer <token>` on every search. The backend rotates it, so restart the server after writing a new token to `.env`.
 
 ---
