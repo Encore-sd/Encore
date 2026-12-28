@@ -6,12 +6,7 @@ from representation import text_embedder # imported module
 SEARCH_URL = os.environ.get("SEARCH_URL" , "PLACEHOLDER") # TODO: update placeholder to backend link
 
 def make_request(question, embedded, topK, userID):
-    body = {
-        "userID" : userID, #userID taken.
-        "topK" : topK, # top K rows to return
-        "embedding" : embedded, #query to embedding
-        "question" : question # question the user asked for future key word search
-    }
+    body = {"k": topK, "queryVector": embedded} # backend takes userID in the URL and does not read the question
 
     # read on every call, the backend's token rotates and tests set it after import
     token = os.environ.get("BACKEND_JWT")
@@ -19,10 +14,11 @@ def make_request(question, embedded, topK, userID):
         raise RuntimeError("BACKEND_JWT is not set, the backend search needs it (see .env.example)")
 
     # make the call
-    response = requests.post(SEARCH_URL, json=body, headers={"Authorization": f"Bearer {token}"}, timeout=120)
+    response = requests.post(f"{SEARCH_URL}/{userID}", json=body, headers={"Authorization": f"Bearer {token}"}, timeout=120)
     response.raise_for_status()
 
-    return response.json()
+    # the answer model reads only transcript_string
+    return [{"transcript_string": row["memorytranscription"]} for row in response.json()["memories"]]
 
 def retrieve_info(query, topK, userID):
     embedding = text_embedder.embed_query(query) # embed query using embedder
