@@ -1,12 +1,14 @@
 from fastapi import FastAPI, UploadFile, HTTPException
-from threading import Lock
+from threading import Lock, Thread
 from pipeline.data_pipeline import data_transport # imported module
 from pipeline.query_pipeline import query_transport  #imported module 
+from trigger_model import retry_queue # imported module
 from pydantic import BaseModel
 import requests
 
 app = FastAPI()
 locker = Lock()
+Thread(target=retry_queue.worker, daemon=True).start() # retries segments Jev failed on, in the background
 
 # shape of the /audio response, shown on the /docs page and checked on every reply
 # everything except transcript_string is None when the audio has no speech
