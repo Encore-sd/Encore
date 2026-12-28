@@ -33,7 +33,7 @@ Errors: 422 bad body, 500 search or answer model unavailable.
 
 ## POST /query/retriever/{userId} (AI → backend)
 
-Header: `Authorization: Bearer <BACKEND_JWT>`, the service token the backend issues to the AI service (rotates every 30 days).
+Header: `Authorization: Bearer <BACKEND_JWT>`, the service token the backend issues to the AI service (the backend rotates it).
 
 ```json
 { "k": int, "queryVector": float[768] }
