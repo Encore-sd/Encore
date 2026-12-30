@@ -17,18 +17,19 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS ResolvedMemories (
       MemoryID INTEGER PRIMARY KEY AUTOINCREMENT,
       UserID INTEGER,
-      RefrenceNumber TEXT,
+      ReferenceNumber TEXT,
       AudioTranscription TEXT,
       ImageFileLocation TEXT,
       GPSLongitude REAL,
       GPSLatitude REAL,
-      TimeCaptured TEXT
+      TimeCaptured TEXT,
+      Embedding TEXT
   );
 
   CREATE TABLE IF NOT EXISTS UnresolvedMemories (
       MemoryID INTEGER PRIMARY KEY AUTOINCREMENT,
       UserID INTEGER,
-      RefrenceNumber TEXT,
+      ReferenceNumber TEXT,
       AudioFileLocation TEXT,
       ImageFileLocation TEXT,
       GPSLongitude REAL,

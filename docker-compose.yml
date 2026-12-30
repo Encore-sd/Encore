@@ -31,6 +31,14 @@ services:
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - DB_NAME=${POSTGRES_DB}
       - DB_PORT=${DB_PORT:-5432}
+      - JWT_SECRET=${JWT_SECRET}
+      - EMAIL_HOST=${EMAIL_HOST}
+      - EMAIL_PORT=${EMAIL_PORT}
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+      - BREVO_API_KEY=${BREVO_API_KEY}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
     volumes:
       - ./backend-remote:/app
       - /app/node_modules
@@ -40,7 +48,8 @@ services:
       - app-network
 
   postgres_db:
-    image: postgres:16-alpine
+    # image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: encore_postgres
     restart: always
     environment:
