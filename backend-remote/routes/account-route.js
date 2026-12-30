@@ -4,7 +4,7 @@ const authenticateToken = require('../middleware/auth');
 
 module.exports = (pool) => {
 
-	// Insert a single memorie's details without sending it to the AI
+	// delete a user's account
 	router.delete('/:userId', authenticateToken, async (req, res) => {
 		const requestedUserId = parseInt(req.params.userId, 10);
 		const authenticatedUserId = req.user.userId;
@@ -25,10 +25,10 @@ module.exports = (pool) => {
 			await client.query('BEGIN');
 
 			//Delete the user's memories
-			const deleteMemoryResult = await pool.query(`DELETE FROM memories WHERE userid=$1 RETURNING memoryid`, [requestedUserId]);
+			const deleteMemoryResult = await client.query(`DELETE FROM memories WHERE userid=$1 RETURNING memoryid`, [requestedUserId]);
 
 			//Delete the user's account
-			const deleteUserResult = await pool.query(`DELETE FROM users WHERE userid=$1 RETURNING userid`, [requestedUserId]);
+			const deleteUserResult = await client.query(`DELETE FROM users WHERE userid=$1 RETURNING userid`, [requestedUserId]);
 
 			if (deleteUserResult.rowCount === 0) {
 				// revert the changes the query made
@@ -63,5 +63,4 @@ module.exports = (pool) => {
 	});
 
 	return router;
-
 };
