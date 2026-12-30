@@ -1,5 +1,6 @@
-Public IP: `147.182.140.202`
-Domain name: `encore.westinmathies.com`
+Public IP for remote backend api: `147.182.140.202`
+Domain name for remote backend api: `encoreapi.westinmathies.com`
+Domain name/email address for email: `no-reply@encoremail.westinmathies.com`
 
 The production containers are located in the file: docker-compose.prod.yml  
 They require the following directories to be alongside the file:  
