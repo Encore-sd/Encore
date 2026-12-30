@@ -242,7 +242,7 @@ Return on server error:
 Purpose: This endpoint will take in a user's id and memory details in the body and store that memory. This endpoint is good for storing memories that have already been analyzed by the AI, such as the user opts into remote storage but already has resolved memories from a past time they were already opted into remote storage
 
 Paramaters: None
-Body: audiotranscription, imagefilelocation, gpslongitude, gpslatitude, timecaptured, embedding
+Body: memorytranscription, imagefilelocation, gpslongitude, gpslatitude, timecaptured, embedding
 
 Protected route: true
 

@@ -1,5 +1,7 @@
 ### sendVerificationEmail = async (email, verificationCode)
 
+This function requires that the BREVO_API_KEY variable be set in the .env
+
 Take in two paramaters:  
 email - Recipient email address  
 verificationCode - A six digit verification code string

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     isverified BOOLEAN DEFAULT FALSE,
     verificationcode VARCHAR(10),
+    verificationattempts INT DEFAULT 0,
     createdate TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 	role VARCHAR(6) DEFAULT 'user'
 );
@@ -24,6 +25,9 @@ CREATE TABLE IF NOT EXISTS memories (
     gpslatitude NUMERIC(10, 8),
     timecaptured TIMESTAMP,
     embedding VECTOR(768),
+    keep BOOL DEFAULT NULL,
+    confidence REAL DEFAULT NULL,
+    reason TEXT DEFAULT NULL,
     CONSTRAINT fk_user
         FOREIGN KEY(userid) 
         REFERENCES users(userid)

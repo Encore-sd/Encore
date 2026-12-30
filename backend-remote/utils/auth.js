@@ -1,3 +1,5 @@
+
+//Send the verification code using Brevo, for the purpose of working in production
 const sendVerificationEmail = async (email, verificationCode) => {
 	const apiKey = process.env.BREVO_API_KEY;
 	const senderEmail = process.env.EMAIL_FROM || 'no-reply@encoremail.westinmathies.com';
@@ -33,8 +35,8 @@ const sendVerificationEmail = async (email, verificationCode) => {
 
 module.exports = { sendVerificationEmail };
 
-
-/* This works for SMTP requests, this was for local set-up and testing, the Brevo api above is now used
+/*
+//This works for SMTP requests, this was for local set-up and testing, the Brevo api above is now used
 const nodemailer = require('nodemailer');
 
 //configure transporter using environment variables

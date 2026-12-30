@@ -17,12 +17,16 @@ module.exports = (pool) => {
 			return res.status(400).json({ message: 'FirstName, LastName, Email and password are required.' });
 		}
 
+		// Hash the password for the new user
+		const saltRounds = 10;
+		const passwordHash = await bcrypt.hash(password, saltRounds);
+
 		try {
 			// Generate a random 6 digit verification code
 			const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
 
 			//check if the user already exists
-			const existingUser = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+			const existingUser = await pool.query('SELECT userid, email, isverified FROM users WHERE email = $1', [email]);
 			if(existingUser.rows.length > 0){
 				const user = existingUser.rows[0];
 
@@ -37,19 +41,19 @@ module.exports = (pool) => {
 				} catch (error) {
 					return res.status(500).json({
 						success: false,
-						message: 'Failed to send verification email, account was not created',
+						message: 'Failed to send verification email.',
 						error: error.message
 					});
 				}
 				
-				//Update the user verification code
+				//Update the user verification code and password
 				const updateCodeQuery = `
 					UPDATE users 
-					SET verificationcode = $1 
-					WHERE email = $2 
+					SET verificationcode = $1, password = $2 
+					WHERE email = $3 
 					RETURNING userid, email, isverified;
 				`;
-				await pool.query(updateCodeQuery, [verificationCode, email]);
+				await pool.query(updateCodeQuery, [verificationCode, passwordHash, email]);
 
 				return res.status(200).json({
 					success: true,
@@ -69,15 +73,11 @@ module.exports = (pool) => {
 				});
 			}
 
-			// Hash the password for the new user
-			const saltRounds = 10;
-			const passwordHash = await bcrypt.hash(password, saltRounds);
-
 			// Add the new user to the database
 			const newUserQuery = `
 				INSERT INTO users (firstname, lastname, email, password, verificationcode, isverified)
 				VALUES ($1, $2, $3, $4, $5, FALSE)
-				RETURNING userid, firstname, lastname, email, isverified, role;
+				RETURNING userid, email, isverified;
 			`;
 			const newUser = await pool.query(newUserQuery, [firstName, lastName, email, passwordHash, verificationCode]);
 
@@ -116,9 +116,50 @@ module.exports = (pool) => {
 				return res.status(400).json({ success: false, message: 'User is already verified.' });
 			}
 
+			//If there has been too many attempts to enter the code send a new one
+			if(user.verificationattempts === 3){
+				//Generate a new verification code
+				const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+				//Email the verification code to the user
+				try {
+					await sendVerificationEmail(email, verificationCode);
+				} catch (error) {
+					return res.status(500).json({
+						success: false,
+						message: 'Failed to send verification email.',
+						error: error.message
+					});
+				}
+
+				//Update the code for that user and reset attempts to 0
+				const updateCodeQuery = `
+					UPDATE users 
+					SET verificationcode = $1, verificationattempts = $2
+					WHERE email = $3 
+					RETURNING userid, email, isverified;
+				`;
+				const result = await pool.query(updateCodeQuery, [verificationCode, 0, user.email]);
+				const retuser = result.rows[0];
+
+				//Return the message
+				return res.status(429).json({ success: false, message: 'Too many attempts, a new verification code has been sent', user: retuser});
+			}
+
 			//Check if the verification code matches
 			if (user.verificationcode !== verificationCode) {
-				return res.status(400).json({ success: false, message: 'Invalid verification code.' });
+				//Update the number of times the user has tried the code
+				const updateAttemptsQuery = `
+					UPDATE users 
+					SET verificationattempts = $1
+					WHERE email = $2
+					RETURNING userid, email, isverified;
+				`;
+				const result = await pool.query(updateAttemptsQuery, [user.verificationattempts+1, user.email]);
+				const retuser = result.rows[0];
+
+				//Return the message
+				return res.status(400).json({ success: false, message: 'Invalid verification code.', user: retuser });
 			}
 
 			//Update the users verification status
@@ -145,7 +186,7 @@ module.exports = (pool) => {
 				user: updatedUser.rows[0]
 			});
 		} catch (err) {
-			return res.status(500).json({ success: false, message: 'Internal server error during email verification.', error: error.message });
+			return res.status(500).json({ success: false, message: 'Internal server error during email verification.', error: err.message });
 		}
 
 	});
